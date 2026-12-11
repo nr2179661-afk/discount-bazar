@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5b1a8b">
+  <meta name="description" content="Browse hand-picked products from Discount Bazar and check today's price on Amazon.">
+  <title>Discount Bazar | Best Products</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fff;
+      --card: #fff4d6;
+      --ink: #241238;
+      --brand: #5b1a8b;
+      --btn: #ffc21c;
+      --focus: #0077cc;
+      --muted: #62566d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #180f22;
+        --card: #2a1c3a;
+        --ink: #f6efff;
+        --brand: #d3a6ff;
+        --focus: #8ecbff;
+        --muted: #c3b4d2;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: -9999px;
+      z-index: 1;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .skip-link:focus { left: 10px; top: 10px; }
+    header {
+      padding: 32px 20px;
+      background: #5b1a8b;
+      color: #fff;
+    }
+    header > div, main { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: clamp(2.2rem, 9vw, 4rem); line-height: 1.05; }
+    header p { margin: 12px 0 0; }
+    main { padding: 24px 20px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--brand);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+    }
+    #results { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); }
+    #list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    article {
+      padding: 18px;
+      border-bottom: 6px dashed var(--brand);
+      border-radius: 14px 14px 4px 4px;
+      background: var(--card);
+    }
+    .pic {
+      display: grid;
+      min-height: 160px;
+      place-items: center;
+      font-size: 4rem;
+      text-align: center;
+    }
+    .pic img { max-width: 100%; height: 160px; object-fit: contain; }
+    article h2 { margin: 8px 0; font-size: 1.25rem; }
+    article p { margin: 0; }
+    a.buy {
+      display: block;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--btn);
+      color: #241238;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    a.buy:hover { filter: brightness(.94); }
+    footer { padding: 24px 20px; font-size: .9rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to products</a>
+  <header>
+    <div>
+      <h1>Discount Bazar</h1>
+      <p>Best products, picked for you. Check today’s price on Amazon.</p>
+    </div>
+  </header>
+  <main id="main">
+    <label for="search">Search products</label>
+    <input id="search" type="search" placeholder="Try earbuds or travel">
+    <p id="results" role="status" aria-live="polite"></p>
+    <section id="list" aria-label="Products"></section>
+  </main>
+  <footer>
+    As an Amazon Associate I earn from qualifying purchases.<br>
+    © Discount Bazar
+  </footer>
+  <script>
+    // Replace this with your Amazon Associates tracking ID.
+    const TAG = "yourtag-21";
+
+    const products = [
+      { name: "Wireless earbuds", about: "For music and calls.", icon: "🎧", link: "", image: "" },
+      { name: "Smart watch", about: "Track steps and notifications.", icon: "⌚", link: "", image: "" },
+      { name: "Power bank", about: "Charge your phone anywhere.", icon: "🔋", link: "", image: "" },
+      { name: "Mixer grinder", about: "Everyday kitchen helper.", icon: "🍲", link: "", image: "" },
+      { name: "Backpack", about: "For college, office and travel.", icon: "🎒", link: "", image: "" },
+      { name: "LED desk lamp", about: "Light for study and work.", icon: "💡", link: "", image: "" }
+    ];
+
+    const search = document.getElementById("search");
+    const list = document.getElementById("list");
+    const results = document.getElementById("results");
+
+    function httpsUrl(value, fieldName) {
+      const url = new URL(value);
+      if (url.protocol !== "https:") {
+        throw new Error(`${fieldName} must use HTTPS: ${value}`);
+      }
+      return url.href;
+    }
+
+    function productUrl(product) {
+      if (product.link) return httpsUrl(product.link, "Product link");
+      const url = new URL("https://www.amazon.in/s/");
+      url.searchParams.set("k", product.name);
+      url.searchParams.set("tag", TAG);
+      return url.href;
+    }
+
+    function createCard(product) {
+      const article = document.createElement("article");
+      const picture = document.createElement("div");
+      picture.className = "pic";
+
+      if (product.image) {
+        const image = document.createElement("img");
+        image.src = httpsUrl(product.image, "Product image");
+        image.alt = product.name;
+        picture.append(image);
+      } else {
+        picture.textContent = product.icon;
+        picture.setAttribute("aria-hidden", "true");
+      }
+
+      const heading = document.createElement("h2");
+      heading.textContent = product.name;
+      const description = document.createElement("p");
+      description.textContent = product.about;
+      const link = document.createElement("a");
+      link.className = "buy";
+      link.href = productUrl(product);
+      link.target = "_blank";
+      link.rel = "sponsored noopener";
+      link.textContent = "View on Amazon";
+
+      article.append(picture, heading, description, link);
+      return article;
+    }
+
+    function show(query = "") {
+      const term = query.trim().toLocaleLowerCase();
+      const matches = products.filter(product =>
+        `${product.name} ${product.about}`.toLocaleLowerCase().includes(term)
+      );
+      list.replaceChildren(...matches.map(createCard));
+      results.textContent = matches.length
+        ? `${matches.length} ${matches.length === 1 ? "product" : "products"} found`
+        : "No products found. Try another search.";
+    }
+
+    search.addEventListener("input", event => show(event.target.value));
+    show();
+  </script>
+</body>
+</html>
